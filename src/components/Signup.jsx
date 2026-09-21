@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
-import { User, Mail, Phone, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react'
+import { User, Mail, Phone, Lock, Eye, EyeOff, ArrowLeft, KeyRound } from 'lucide-react'
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
@@ -13,6 +13,8 @@ const GoogleIcon = () => (
 )
 
 export default function Signup() {
+  const navigate = useNavigate()
+
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [formData, setFormData] = useState({
@@ -23,36 +25,102 @@ export default function Signup() {
     confirm_password: ""
   });
 
+  const [signupError, setSignupError] = useState("")
+  const [signingUp, setSigningUp] = useState(false)
+
+  // OTP popup state
+  const [showOtpPopup, setShowOtpPopup] = useState(false)
+  const [otp, setOtp] = useState("")
+  const [otpError, setOtpError] = useState("")
+  const [verifying, setVerifying] = useState(false)
+
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    setSignupError("")
 
     if (formData.password !== formData.confirm_password) {
-      alert("Passwords do not match");
+      setSignupError("Passwords do not match")
       return;
     }
 
-    const response = await fetch(
-      `${import.meta.env.VITE_API_BASE_URL}/sigin`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          ph_number: formData.ph_number,
-          password: formData.password,
-          confirm_password: formData.confirm_password
-        })
+    setSigningUp(true)
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/sigin`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            ph_number: formData.ph_number,
+            password: formData.password,
+            confirm_password: formData.confirm_password
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setSignupError(data.detail || "Something went wrong. Please try again.")
+        return;
       }
-    );
 
-    const data = await response.json();
+      // signup accepted, OTP has been sent — open the popup
+      setOtp("")
+      setOtpError("")
+      setShowOtpPopup(true)
+    } catch (err) {
+      setSignupError("Could not reach the server. Please try again.")
+    } finally {
+      setSigningUp(false)
+    }
+  };
 
-    console.log(data);
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setOtpError("")
+
+    if (!otp.trim()) {
+      setOtpError("Please enter the OTP")
+      return;
+    }
+
+    setVerifying(true)
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/verify-otp`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            otp: otp
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setOtpError(data.detail || "Verification failed. Please try again.")
+        return;
+      }
+
+      localStorage.setItem("access_token", data.access_token)
+      navigate("/")
+    } catch (err) {
+      setOtpError("Could not reach the server. Please try again.")
+    } finally {
+      setVerifying(false)
+    }
   };
 
   return (
@@ -76,6 +144,12 @@ export default function Signup() {
             <h1 className="text-[28px] font-bold text-navy text-center leading-tight">Create your account</h1>
             <p className="text-sm text-muted mt-2 text-center">Join HeriNest and find your perfect stay.</p>
           </div>
+
+          {signupError && (
+            <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {signupError}
+            </div>
+          )}
 
           <form className="space-y-5" onSubmit={handleSignup}>
             <div>
@@ -184,9 +258,10 @@ export default function Signup() {
 
             <button
               type="submit"
-              className="w-full bg-brand-blue text-white font-semibold text-sm py-3 rounded-xl hover:bg-brand-blue-hover transition mt-2"
+              disabled={signingUp}
+              className="w-full bg-brand-blue text-white font-semibold text-sm py-3 rounded-xl hover:bg-brand-blue-hover transition mt-2 disabled:opacity-60"
             >
-              Sign Up
+              {signingUp ? "Signing up..." : "Sign Up"}
             </button>
           </form>
 
@@ -212,6 +287,54 @@ export default function Signup() {
           </p>
         </div>
       </div>
+
+      {showOtpPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+          <div className="bg-card w-full max-w-[380px] rounded-[20px] shadow-15xxl p-8">
+            <div className="flex flex-col items-center mb-6">
+              <div className="w-12 h-12 rounded-full bg-brand-blue/10 flex items-center justify-center mb-4">
+                <KeyRound size={22} className="text-brand-blue" />
+              </div>
+              <h2 className="text-xl font-bold text-navy text-center">Verify your email</h2>
+              <p className="text-sm text-muted mt-1 text-center">
+                Enter the code we sent to <span className="font-medium text-navy">{formData.email}</span>
+              </p>
+            </div>
+
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <div>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoFocus
+                  placeholder="Enter OTP"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  className="w-full text-center tracking-[0.3em] bg-transparent px-4 py-3 rounded-xl border border-border-light text-lg font-semibold text-navy placeholder:text-muted placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200"
+                />
+              </div>
+
+              {otpError && (
+                <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
+                  {otpError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={verifying}
+                className="w-full bg-brand-blue text-white font-semibold text-sm py-3 rounded-xl hover:bg-brand-blue-hover transition disabled:opacity-60"
+              >
+                {verifying ? "Verifying..." : "Verify"}
+              </button>
+            </form>
+
+            <p className="text-xs text-muted text-center mt-5">
+              OTP sent to your email. It is valid for 5 minutes.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
