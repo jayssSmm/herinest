@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from backend.auth.sigin import router as auth_router
+from backend.routes.ping import router as ping_router
+
 from contextlib import asynccontextmanager
 from backend.extension import engine
 from backend.models.base import Base
@@ -29,5 +32,6 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(auth_router)
+    app.include_router(ping_router)
 
     return app

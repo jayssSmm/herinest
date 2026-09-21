@@ -1,11 +1,12 @@
 import asyncio
-import httpx
-import os
-from datetime import time
-from email.message import EmailMessage
 import base64
+import os
+import time
+from email.message import EmailMessage
 
-OTP_TTL_SECONDS = 60*5
+import httpx
+
+OTP_TTL_SECONDS = 60 * 5
 
 _gmail_token = {"value": None, "expires_at": 0.0}
 _gmail_lock = asyncio.Lock()
@@ -25,6 +26,8 @@ async def _get_gmail_access_token(client: httpx.AsyncClient) -> str:
                 "grant_type": "refresh_token",
             },
         )
+        if resp.status_code != 200:
+            print("GOOGLE TOKEN ERROR:", resp.status_code, resp.text)
         resp.raise_for_status()
         data = resp.json()
         _gmail_token["value"] = data["access_token"]
@@ -53,4 +56,6 @@ async def send_otp_email(to_email: str, otp: str) -> None:
             headers={"Authorization": f"Bearer {token}"},
             json={"raw": raw},
         )
+        if resp.status_code != 200:
+            print("GMAIL SEND ERROR:", resp.status_code, resp.text)
         resp.raise_for_status()

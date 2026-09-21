@@ -58,8 +58,9 @@ async def sigin(payload: SignInInput, db: AsyncSession = Depends(get_db)):
 
     try:
         await send_otp_email(email, otp)
-    except Exception:
+    except Exception as e:
         await clear_pending(email)
+        print(e)
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, "Could not send the OTP email. Please try again."
         )
