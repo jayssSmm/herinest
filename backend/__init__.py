@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=[
             "http://localhost:5173",   # Vite dev
+            "https://herinest.vercel.app",
         ],
         allow_credentials=True,
         allow_methods=["*"],
