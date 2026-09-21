@@ -11,7 +11,6 @@ from backend.schemas.auth_schemas import MessageResponse, TokenResponse, VerifyO
 from backend.extension import get_db, engine
 from backend.redis.redis import redis_client, level_key, cooldown_key
 
-from backend.models import base
 from backend.models.user import User
 
 from backend.otp.otp_cooldown import ensure_not_in_cooldown, clear_pending, pending_key, otp_key, attempts_key, start_cooldown

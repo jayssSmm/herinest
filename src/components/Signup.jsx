@@ -15,6 +15,45 @@ const GoogleIcon = () => (
 export default function Signup() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    ph_number: "",
+    password: "",
+    confirm_password: ""
+  });
+
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+
+    if (formData.password !== formData.confirm_password) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/sigin`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          ph_number: formData.ph_number,
+          password: formData.password,
+          confirm_password: formData.confirm_password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative" style={{ backgroundImage: "url('/hero.jpeg')" }}>
@@ -38,18 +77,22 @@ export default function Signup() {
             <p className="text-sm text-muted mt-2 text-center">Join HeriNest and find your perfect stay.</p>
           </div>
 
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form className="space-y-5" onSubmit={handleSignup}>
             <div>
               <label className="block text-xs font-semibold text-navy mb-1.5 tracking-wide">Full Name</label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
                   <User size={18} />
                 </span>
-                <input
-                  type="text"
-                  placeholder="Enter your full name"
-                  className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
-                />
+                  <input
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
+                  />
               </div>
             </div>
 
@@ -59,11 +102,15 @@ export default function Signup() {
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
                   <Mail size={18} />
                 </span>
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
-                />
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
+                  />
               </div>
             </div>
 
@@ -73,11 +120,15 @@ export default function Signup() {
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
                   <Phone size={18} />
                 </span>
-                <input
-                  type="tel"
-                  placeholder="Enter your phone number"
-                  className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
-                />
+                  <input
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    value={formData.ph_number}
+                    onChange={(e) =>
+                      setFormData({ ...formData, ph_number: e.target.value })
+                    }
+                    className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
+                  />
               </div>
             </div>
 
@@ -87,11 +138,15 @@ export default function Signup() {
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
                   <Lock size={18} />
                 </span>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Create a password"
-                  className="w-full bg-transparent pl-11 pr-11 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
-                />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a password"
+                    value={formData.password}
+                    onChange={(e) =>
+                      setFormData({ ...formData, password: e.target.value })
+                    }
+                    className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
+                  />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -108,11 +163,15 @@ export default function Signup() {
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">
                   <Lock size={18} />
                 </span>
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  placeholder="Confirm your password"
-                  className="w-full bg-transparent pl-11 pr-11 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
-                />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm your password"
+                    value={formData.confirm_password}
+                    onChange={(e) =>
+                      setFormData({ ...formData, confirm_password: e.target.value })
+                    }
+                    className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
+                  />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
