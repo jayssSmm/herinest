@@ -37,7 +37,7 @@ class SignInInput(BaseModel):
 
 class VerifyOTPInput(BaseModel):
     email: EmailStr
-    otp: str = Field(pattern=r"^\d{6}$")
+    otp: str
 
 
 class MessageResponse(BaseModel):

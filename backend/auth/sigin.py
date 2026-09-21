@@ -5,6 +5,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from string import digits
 
 
 from backend.schemas.auth_schemas import MessageResponse, TokenResponse, VerifyOTPInput, SignInInput
@@ -67,6 +68,7 @@ async def sigin(payload: SignInInput, db: AsyncSession = Depends(get_db)):
 
     return MessageResponse(message="OTP sent to your email. It is valid for 5 minutes.")
 
+OTP_LENGTH = 6  # match whatever generate_otp() actually produces — adjust if different
 
 @router.post("/verify-otp", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 async def verify_otp(payload: VerifyOTPInput, db: AsyncSession = Depends(get_db)):
@@ -74,20 +76,29 @@ async def verify_otp(payload: VerifyOTPInput, db: AsyncSession = Depends(get_db)
 
     await ensure_not_in_cooldown(email)
 
-    raw_pending = await redis_client.get(pending_key(email))
-    if not raw_pending:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "No pending signup found or the OTP has expired. Please sign up again.",
-        )
-
-    # Count the attempt first so parallel guesses can't outrun the limit
     attempts = await redis_client.incr(attempts_key(email))
     if attempts == 1:
         await redis_client.expire(attempts_key(email), ATTEMPT_WINDOW_SECONDS)
     if attempts > MAX_ATTEMPTS:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Please try again later."
+        )
+
+    remaining = MAX_ATTEMPTS - attempts
+
+    OTP_LENGTH = 6
+
+    if not payload.otp.isdigit() or len(payload.otp) != OTP_LENGTH:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            f"Invalid OTP. {remaining} attempt(s) remaining.",
+        )
+
+    raw_pending = await redis_client.get(pending_key(email))
+    if not raw_pending:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "No pending signup found or the OTP has expired. Please sign up again.",
         )
 
     if not await redis_client.exists(otp_key(email, payload.otp)):
@@ -98,7 +109,6 @@ async def verify_otp(payload: VerifyOTPInput, db: AsyncSession = Depends(get_db)
                 f"Too many wrong attempts. Try again in {minutes} minute(s).",
                 headers={"Retry-After": str(minutes * 60)},
             )
-        remaining = MAX_ATTEMPTS - attempts
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
             f"Invalid OTP. {remaining} attempt(s) remaining.",
