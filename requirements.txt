@@ -8,3 +8,4 @@ uvicorn
 httpx
 passlib
 email-validator
+bcrypt
