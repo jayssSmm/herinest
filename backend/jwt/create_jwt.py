@@ -1,18 +1,30 @@
 import secrets
 from datetime import datetime, timedelta, timezone
+
+import bcrypt
 import jwt
+
 from backend.models.user import User
-from passlib.context import CryptContext
 import os
 
-JWT_EXPIRE_MINUTES = 60*5
+JWT_EXPIRE_MINUTES = 60 * 5
 JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET is not set")
+
 
 def generate_otp() -> str:
     return f"{secrets.randbelow(10**6):06d}"
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
 def create_access_token(user: User) -> str:

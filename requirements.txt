@@ -6,6 +6,5 @@ redis
 pyjwt
 uvicorn
 httpx
-passlib
 email-validator
 bcrypt
