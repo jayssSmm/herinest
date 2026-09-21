@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 
@@ -14,6 +14,34 @@ const GoogleIcon = () => (
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(typeof data.detail === 'string' ? data.detail : 'Login failed')
+      }
+      localStorage.setItem('access_token', data.access_token)
+      navigate('/')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative" style={{ backgroundImage: "url('/hero.jpeg')" }}>
@@ -37,7 +65,7 @@ export default function Login() {
             <p className="text-sm text-muted mt-2 text-center">Login to continue your HeriNest journey.</p>
           </div>
 
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form className="space-y-5" onSubmit={handleLogin}>
             <div>
               <label className="block text-xs font-semibold text-navy mb-1.5 tracking-wide">Email Address</label>
               <div className="relative">
@@ -46,6 +74,9 @@ export default function Login() {
                 </span>
                 <input
                   type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
                   className="w-full bg-transparent pl-11 pr-4 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
                 />
@@ -60,6 +91,9 @@ export default function Login() {
                 </span>
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   className="w-full bg-transparent pl-11 pr-11 py-3 rounded-xl border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue transition-all duration-200 hover:shadow-[0_4px_14px_rgba(29,78,216,0.45)] hover:-translate-y-0.5"
                 />
@@ -76,11 +110,14 @@ export default function Login() {
               </div>
             </div>
 
+            {error && <p className="text-xs text-red-600">{error}</p>}
+
             <button
               type="submit"
-              className="w-full bg-brand-blue text-white font-semibold text-sm py-3 rounded-xl hover:bg-brand-blue-hover transition mt-2"
+              disabled={loading}
+              className="w-full bg-brand-blue text-white font-semibold text-sm py-3 rounded-xl hover:bg-brand-blue-hover transition mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Login
+              {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
 
