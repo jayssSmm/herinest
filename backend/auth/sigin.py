@@ -16,7 +16,7 @@ from backend.models.user import User
 from backend.otp.otp_cooldown import ensure_not_in_cooldown, clear_pending, pending_key, otp_key, attempts_key, start_cooldown
 from backend.otp.send_otp import send_otp_email
 
-from backend.jwt.create_jwt import pwd_context, generate_otp, create_access_token
+from backend.jwt.create_jwt import hash_password, generate_otp, create_access_token
 
 MAX_ATTEMPTS = 3
 OTP_TTL_SECONDS = 5*60
@@ -37,7 +37,7 @@ async def sigin(payload: SignInInput, db: AsyncSession = Depends(get_db)):
     # Replace any earlier pending signup / OTP for this email
     await clear_pending(email)
 
-    hashed_password = await run_in_threadpool(pwd_context.hash, payload.password)
+    hashed_password = await run_in_threadpool(hash_password, payload.password)
     otp = generate_otp()
 
     pipe = redis_client.pipeline()
