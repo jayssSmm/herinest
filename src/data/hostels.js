@@ -7,7 +7,10 @@ export const seedHostels = [
     email: 'mpchostel.demo@example.com',
     address: '12, Kalikapur Main Road, Kolkata, West Bengal 700099',
     photos: [
-      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-25 at 10.18.53 AM' }
+      {
+        label: 'Hostel',
+        src: '/hostels/mpc/WhatsApp Image 2026-09-25 at 10.18.53 AM.jpeg'
+      }
     ],
     prices: {
       single: { withFood: '9500', withoutFood: '7200' },
@@ -28,7 +31,10 @@ export const seedHostels = [
     email: 'heritagehostel.demo@example.com',
     address: '45, Kalikapur Road, Near EM Bypass, Kolkata, West Bengal 700099',
     photos: [
-      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-26 at 9.18.32 AM' }
+      {
+        label: 'Hostel',
+        src: '/hostels/heritage/WhatsApp Image 2026-09-26 at 9.18.32 AM.jpeg'
+      }
     ],
     prices: {
       single: { withFood: '10000', withoutFood: '7500' },
@@ -49,7 +55,10 @@ export const seedHostels = [
     email: 'ranapg.demo@example.com',
     address: '8B, Survey Park Extension, Kalikapur, Kolkata, West Bengal 700075',
     photos: [
-      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-27 at 2.04.08 PM (1)' }
+      {
+        label: 'Hostel',
+        src: '/hostels/rana/WhatsApp Image 2026-09-27 at 2.04.08 PM (1).jpeg'
+      }
     ],
     prices: {
       single: { withFood: '10500', withoutFood: '8000' },
@@ -70,7 +79,10 @@ export const seedHostels = [
     email: 'anugrahaboys.demo@example.com',
     address: '21, Purbachal Road, Kalikapur, Kolkata, West Bengal 700099',
     photos: [
-      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-27 at 2.09.47 PM (2)' }
+      {
+        label: 'Hostel',
+        src: '/hostels/anugraha/WhatsApp Image 2026-09-27 at 2.09.47 PM (2).jpeg'
+      }
     ],
     prices: {
       single: { withFood: '9000', withoutFood: '6800' },
@@ -91,7 +103,10 @@ export const seedHostels = [
     email: 'rkboys.demo@example.com',
     address: '17, East Kolkata Township Road, Kolkata, West Bengal 700107',
     photos: [
-      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-25 at 10.19.35 AM' }
+      {
+        label: 'Hostel',
+        src: '/hostels/rk/WhatsApp Image 2026-09-25 at 10.19.35 AM.jpeg'
+      }
     ],
     prices: {
       single: { withFood: '8800', withoutFood: '6500' },
