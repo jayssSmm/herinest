@@ -14,6 +14,7 @@ import Login from './components/Login'
 import ListHostel from './components/ListHostel'
 import HostelsPage from './components/HostelsPage'
 import FoodMessPage from './components/FoodMessPage'
+import ReviewPage from './components/ReviewPage'
 
 function Placeholder({ title }) {
   return (
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/list-hostel" element={<ListHostel />} />
         <Route path="/hostels" element={<HostelsPage />} />
         <Route path="/food-mess" element={<FoodMessPage />} />
+        <Route path="/review" element={<ReviewPage />} />
         <Route path="/" element={
           <div className="min-h-screen bg-page">
             <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} />

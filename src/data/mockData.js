@@ -37,6 +37,6 @@ export const navItems = [
   { label: "Hostels", icon: "Building2", to: "/hostels" },
   { label: "Food & Mess", icon: "Utensils", to: "/food-mess" },
   { label: "Map", icon: "MapPin" },
-  { label: "Reviews", icon: "Star" },
+  { label: "Reviews", icon: "Star", to: "/review" },
   { label: "List your Hostel/Flat", icon: "Repeat", to: "/list-hostel" },
 ];
