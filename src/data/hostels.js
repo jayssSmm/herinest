@@ -5,7 +5,9 @@ export const seedHostels = [
     owner: 'Arindam Mukherjee',
     phone: '9830127456',
     email: 'mpchostel.demo@example.com',
-    address: '12, Kalikapur Main Road, Kolkata, West Bengal 700099',
+    address: 'Kalarait, Chak Kolarkhal, West Bengal 700107',
+    latitude: 22.518195,
+    longitude: 88.421211,
     photos: [
       {
         label: 'Hostel',
@@ -29,7 +31,9 @@ export const seedHostels = [
     owner: 'Sourav Chatterjee',
     phone: '9874016328',
     email: 'heritagehostel.demo@example.com',
-    address: '45, Kalikapur Road, Near EM Bypass, Kolkata, West Bengal 700099',
+    address: '108/17, N Purbachal Garden Rd, North Purbachal, Haltu, Kolkata, West Bengal 700078',
+    latitude: 22.507887,
+    longitude: 88.395845,
     photos: [
       {
         label: 'Hostel',
@@ -53,7 +57,9 @@ export const seedHostels = [
     owner: 'Rajesh Rana',
     phone: '9123456780',
     email: 'ranapg.demo@example.com',
-    address: '8B, Survey Park Extension, Kalikapur, Kolkata, West Bengal 700075',
+    address: 'No 32, S Purbachal Hospital Rd, near Udayan Sangha Club, Eastend Park, Kalikapur, Haltu, Kolkata, West Bengal 700078',
+    latitude: 22.501259,
+    longitude: 88.392579,
     photos: [
       {
         label: 'Hostel',
@@ -77,7 +83,9 @@ export const seedHostels = [
     owner: 'Amitabh Sen',
     phone: '9804567123',
     email: 'anugrahaboys.demo@example.com',
-    address: '21, Purbachal Road, Kalikapur, Kolkata, West Bengal 700099',
+    address: 'Ruby, 214, Rajdanga Main Road, near Gst Bhawan, Sector F, Kasba, Kolkata, West Bengal 700107',
+    latitude: 22.511745,
+    longitude: 88.396177,
     photos: [
       {
         label: 'Hostel',
@@ -101,7 +109,9 @@ export const seedHostels = [
     owner: 'Rakesh Kumar',
     phone: '9051674382',
     email: 'rkboys.demo@example.com',
-    address: '17, East Kolkata Township Road, Kolkata, West Bengal 700107',
+    address: '529 madurdaha,hussainpur,kolkata-700107',
+    latitude: 22.5052260, 
+    longitude: 88.4042810,
     photos: [
       {
         label: 'Hostel',
@@ -124,7 +134,9 @@ export const seedHostels = [
     owner: 'Debashish Roy',
     phone: '9812345678',
     email: 'urbanboys.demo@example.com',
-    address: '28, Rajdanga Main Road, Kasba, Kolkata, West Bengal 700107',
+    address: 'GC68+X6V, Anandapur Rd, Nazirabad, Kolkata, Karimpur, West Bengal 700107',
+    latitude: 22.521530,
+    longitude: 88.415523,
     photos: [
       {
         label: 'Hostel',
