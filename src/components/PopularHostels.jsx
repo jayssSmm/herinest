@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Heart, BadgeCheck, Phone, Mail, User, ArrowRight, ImageOff } from 'lucide-react'
+import { MapPin, Heart, BadgeCheck, Phone, Mail, User, ArrowRight, ImageOff, Navigation } from 'lucide-react'
 import { seedHostels } from '../data/hostels'
+import { formatDistance } from '../utils/geo'
 import { getSessionListings, cheapestRoom, roomTypes } from '../utils/listings'
 
 // Listings published this session come first, then the hard-coded ones.
@@ -52,14 +53,15 @@ export default function PopularHostels() {
   )
 }
 
-export function HostelCard({ hostel }) {
+// distanceKm and selected are optional (used by the /map page).
+export function HostelCard({ hostel, distanceKm, selected = false }) {
   const [liked, setLiked] = useState(false)
   const [active, setActive] = useState(0)
   const photos = hostel.photos || []
   const cheapest = cheapestRoom(hostel)
 
   return (
-    <div className="bg-card rounded-2xl shadow-card overflow-hidden hover:shadow-card-hover transition-all duration-200 flex flex-col">
+    <div className={`bg-card rounded-2xl shadow-card overflow-hidden hover:shadow-card-hover transition-all duration-200 flex flex-col h-full ${selected ? 'ring-2 ring-orange' : ''}`}>
       <div className="relative h-[200px] bg-skyfill">
         {photos.length > 0 ? (
           <img src={photos[active].src} alt={`${hostel.name} - ${photos[active].label}`} className="w-full h-full object-cover" />
@@ -111,6 +113,11 @@ export function HostelCard({ hostel }) {
             <MapPin size={13} className="mt-0.5 shrink-0" />
             <span>{hostel.address}</span>
           </div>
+          {distanceKm != null && (
+            <span className="inline-flex items-center gap-1 mt-2 text-[12px] font-semibold text-link bg-skyfill px-2.5 py-1 rounded-full">
+              <Navigation size={12} /> {formatDistance(distanceKm)}
+            </span>
+          )}
         </div>
 
         {cheapest && (

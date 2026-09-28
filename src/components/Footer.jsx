@@ -10,7 +10,7 @@ const socialIcons = {
 }
 
 // Quick links that already have a page.
-const quickLinkRoutes = { Home: '/', Hostels: '/hostels', 'Food & Mess': '/food-mess', Reviews: '/review' }
+const quickLinkRoutes = { Home: '/', Hostels: '/hostels', 'Food & Mess': '/food-mess', Reviews: '/review', Map: '/map' }
 
 export default function Footer() {
   return (

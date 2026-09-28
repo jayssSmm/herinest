@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { MapPin, Map, ChevronRight } from 'lucide-react'
 import { messes } from '../data/mockData'
 import MessListItem from './MessListItem'
@@ -39,16 +40,16 @@ export default function ExploreMapSection() {
             <MapPin size={16} className="absolute bottom-[35%] right-[15%] text-brand-blue fill-brand-blue" />
             <MapPin size={18} className="absolute top-[45%] left-[75%] text-success fill-success" />
 
-            <button className="absolute bottom-4 left-4 bg-brand-blue text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-blue-hover">
+            <Link to="/map" className="absolute bottom-4 left-4 bg-brand-blue text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-blue-hover">
               <Map size={14} /> Open Full Map
-            </button>
+            </Link>
           </div>
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-h3 font-bold text-navy">Nearby Mess & Food</h3>
-            <a href="/food-mess" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
+            <a href="#" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
               View all <ChevronRight size={14} />
             </a>
           </div>

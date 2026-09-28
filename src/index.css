@@ -73,3 +73,10 @@ body {
   color: rgb(var(--text));
   background-color: rgb(var(--page));
 }
+
+/* Tailwind's image reset would otherwise squash Leaflet map tiles */
+.leaflet-container img.leaflet-tile,
+.leaflet-container img.leaflet-marker-icon {
+  max-width: none !important;
+  max-height: none !important;
+}
