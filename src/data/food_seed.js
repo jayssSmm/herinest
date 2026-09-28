@@ -2,6 +2,18 @@
 // Newly listed hostels with a menu come from sessionStorage instead (see utils/listings.js)
 // and are merged in by getAllFood() in components/FoodCard.jsx.
 export const foodSeed = [
+    {
+    id: 'mpc-mess',
+    name: 'MPC Mess',
+    owner: 'Ranjit Das',
+    phone: '9876543210',
+    email: 'mpcmess.demo@example.com',
+    address: '15, Kalikapur Main Road, Kolkata, West Bengal 700099',
+    menu: '/food/WhatsApp Image 2026-09-28 at 2.16.20 PM.jpeg',
+    foodOnly: '190',
+    type: 'Veg',
+    verified: true,
+  },
   {
     id: 'maa-annapurna-mess',
     name: 'Maa Annapurna Mess',
