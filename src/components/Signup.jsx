@@ -67,9 +67,23 @@ export default function Signup() {
       const data = await response.json();
 
       if (!response.ok) {
-        setSignupError(data.detail || "Something went wrong. Please try again.")
-        return;
-      }
+  let message = "Something went wrong. Please try again.";
+
+  if (typeof data.detail === "string") {
+    message = data.detail;
+  } else if (Array.isArray(data.detail)) {
+    message = data.detail
+      .map((d) => {
+        const field = d.loc?.[d.loc.length - 1];
+        const msg = (d.msg || "").replace(/^Value error, /, "");
+        return field && field !== "body" ? `${field}: ${msg}` : msg;
+      })
+      .join(". ");
+  }
+
+  setSignupError(message);
+  return;
+}
 
       // signup accepted, OTP has been sent — open the popup
       setOtp("")

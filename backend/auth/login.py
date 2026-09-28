@@ -23,5 +23,5 @@ async def login(payload: LoginInput, db: AsyncSession = Depends(get_db)):
     if not await run_in_threadpool(verify_password, payload.password, user.hashed_password):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
 
-    token = create_access_token({"sub": str(user.id), "email": user.email})
+    token = create_access_token(user)  # pass the user object, not a dict
     return TokenResponse(access_token=token, token_type="bearer")
