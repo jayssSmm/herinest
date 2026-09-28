@@ -1,24 +1,106 @@
-// Hard-coded hostels shown on the home page next to hostels published via the form.
-// Put photos in /public/hostels/<hostel-slug>/ and reference them as "/hostels/<hostel-slug>/1.jpg".
-//
-// Template (copy, paste, fill in; leave a price as '' if that option isn't offered):
-//
-// {
-//   id: 'green-valley',
-//   name: 'Green Valley Hostel',
-//   owner: 'Owner Name',
-//   phone: '9876543210',
-//   email: 'owner@example.com',
-//   address: 'Full address',
-//   photos: [{ label: 'Hostel', src: '/hostels/green-valley/1.jpg' }],
-//   prices: {
-//     single: { withFood: '9000', withoutFood: '7000' },
-//     double: { withFood: '7500', withoutFood: '5500' },
-//     triple: { withFood: '6500', withoutFood: '4500' },
-//   },
-//   guest: { price: '', withFood: true },   // optional, per day
-//   foodOnly: '',                           // optional, per day
-//   rules: '',
-//   verified: false,                        // optional
-// },
-export const seedHostels = []
+export const seedHostels = [
+  {
+    id: 'mpc-boys-hostel',
+    name: 'MPC Boys Hostel',
+    owner: 'Arindam Mukherjee',
+    phone: '9830127456',
+    email: 'mpchostel.demo@example.com',
+    address: '12, Kalikapur Main Road, Kolkata, West Bengal 700099',
+    photos: [
+      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-25 at 10.18.53 AM' }
+    ],
+    prices: {
+      single: { withFood: '9500', withoutFood: '7200' },
+      double: { withFood: '7800', withoutFood: '5800' },
+      triple: { withFood: '6800', withoutFood: '4800' },
+    },
+    guest: { price: '500', withFood: true },
+    foodOnly: '280',
+    rules: 'No smoking or alcohol. Visitors allowed until 8 PM. Students must maintain hostel cleanliness.',
+    verified: false,
+  },
+
+  {
+    id: 'heritage-hostel-kalikapur',
+    name: 'Heritage Hostel Kalikapur',
+    owner: 'Sourav Chatterjee',
+    phone: '9874016328',
+    email: 'heritagehostel.demo@example.com',
+    address: '45, Kalikapur Road, Near EM Bypass, Kolkata, West Bengal 700099',
+    photos: [
+      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-26 at 9.18.32 AM' }
+    ],
+    prices: {
+      single: { withFood: '10000', withoutFood: '7500' },
+      double: { withFood: '8000', withoutFood: '6000' },
+      triple: { withFood: '7000', withoutFood: '5000' },
+    },
+    guest: { price: '450', withFood: true },
+    foodOnly: '300',
+    rules: 'Quiet hours after 10:30 PM. Outside guests must register at the entrance. ID proof required at check-in.',
+    verified: true,
+  },
+
+  {
+    id: 'rana-pg-kalikapur',
+    name: 'Rana PG Kalikapur',
+    owner: 'Rajesh Rana',
+    phone: '9123456780',
+    email: 'ranapg.demo@example.com',
+    address: '8B, Survey Park Extension, Kalikapur, Kolkata, West Bengal 700075',
+    photos: [
+      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-27 at 2.04.08 PM (1)' }
+    ],
+    prices: {
+      single: { withFood: '10500', withoutFood: '8000' },
+      double: { withFood: '8200', withoutFood: '6200' },
+      triple: { withFood: '7200', withoutFood: '5200' },
+    },
+    guest: { price: '550', withFood: true },
+    foodOnly: '320',
+    rules: 'Electricity included within reasonable usage. No loud music after 10 PM. Monthly rent must be paid by the 5th.',
+    verified: false,
+  },
+
+  {
+    id: 'anugraha-boys-hostel',
+    name: 'Anugraha Boys Hostel',
+    owner: 'Amitabh Sen',
+    phone: '9804567123',
+    email: 'anugrahaboys.demo@example.com',
+    address: '21, Purbachal Road, Kalikapur, Kolkata, West Bengal 700099',
+    photos: [
+      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-27 at 2.09.47 PM (2)' }
+    ],
+    prices: {
+      single: { withFood: '9000', withoutFood: '6800' },
+      double: { withFood: '7400', withoutFood: '5400' },
+      triple: { withFood: '6300', withoutFood: '4500' },
+    },
+    guest: { price: '400', withFood: true },
+    foodOnly: '250',
+    rules: 'Students must carry valid ID. No smoking inside rooms. Visitors permitted between 9 AM and 8 PM.',
+    verified: true,
+  },
+
+  {
+    id: 'rk-boys-hostel',
+    name: 'RK Boys Hostel',
+    owner: 'Rakesh Kumar',
+    phone: '9051674382',
+    email: 'rkboys.demo@example.com',
+    address: '17, East Kolkata Township Road, Kolkata, West Bengal 700107',
+    photos: [
+      { label: 'Hostel', src: '/hostels/WhatsApp Image 2026-09-25 at 10.19.35 AM' }
+    ],
+    prices: {
+      single: { withFood: '8800', withoutFood: '6500' },
+      double: { withFood: '7200', withoutFood: '5200' },
+      triple: { withFood: '6200', withoutFood: '4400' },
+    },
+    guest: { price: '450', withFood: false },
+    foodOnly: '260',
+    rules: 'Monthly rent payable in advance. No overnight visitors. Common areas must be kept clean.',
+    verified: false,
+  },
+];
