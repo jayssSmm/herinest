@@ -2,11 +2,11 @@ import { Star, ImageOff } from 'lucide-react'
 
 // One row in the home page's "Nearby Mess & Food" list. `mess` is a food_seed entry
 // (or a session listing) plus rating/reviews; the image is that entry's own menu photo.
-export default function MessListItem({ mess }) {
+export default function MessListItem({ mess, className = '' }) {
   const tagClass = mess.type === 'Veg' ? 'bg-success-light text-success-text' : 'bg-orange-light text-orange'
 
   return (
-    <div className="flex items-center gap-3 bg-card border border-border-light rounded-xl p-3 shadow-card hover:shadow-card-hover transition">
+    <div className={`flex items-center gap-3 bg-card border border-border-light rounded-xl p-3 shadow-card hover:shadow-card-hover transition ${className}`}>
       {mess.menu ? (
         <img src={mess.menu} alt={`${mess.name} - menu`} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
       ) : (

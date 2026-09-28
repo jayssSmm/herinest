@@ -63,7 +63,10 @@ export default function ExploreMapSection() {
       .bindTooltip('Heritage Institute of Technology', { direction: 'top', offset: [0, -10] })
     markers.current = L.layerGroup().addTo(m)
     setMap(m)
+    const ro = new ResizeObserver(() => m.invalidateSize())
+    ro.observe(mapEl.current)
     return () => {
+      ro.disconnect()
       m.remove()
       setMap(null)
     }
@@ -92,16 +95,15 @@ export default function ExploreMapSection() {
   return (
     <section className="bg-page py-16">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8">
-        <div>
-          <h3 className="text-h3 font-bold text-navy">Explore Around You</h3>
-          <div className="flex flex-wrap gap-5 my-4 text-sm text-body">
-            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-brand-blue" /> Hostels</span>
-            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-navy" /> Heritage Institute of Technology</span>
+        {/* Left: heading, map (fills the column height), legend */}
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-h3 font-bold text-navy">Explore Around You</h3>
           </div>
 
-          <div className="relative">
+          <div className="relative flex-1 min-h-[340px]">
             {/* isolate keeps Leaflet's high z-index panes below the sticky header */}
-            <div ref={mapEl} className="isolate w-full h-[340px] rounded-2xl border border-border-light overflow-hidden" />
+            <div ref={mapEl} className="isolate absolute inset-0 rounded-2xl border border-border-light overflow-hidden" />
             <Link
               to="/map"
               className="absolute bottom-4 left-4 z-[500] bg-brand-blue text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-blue-hover"
@@ -109,9 +111,15 @@ export default function ExploreMapSection() {
               <Map size={14} /> Open Full Map
             </Link>
           </div>
+
+          <div className="flex flex-wrap gap-5 mt-3 text-sm text-body">
+            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-brand-blue" /> Hostels</span>
+            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-navy" /> Heritage Institute of Technology</span>
+          </div>
         </div>
 
-        <div>
+        {/* Right: same heading row, then the cards start level with the top of the map */}
+        <div className="flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-h3 font-bold text-navy">Nearby Mess & Food</h3>
             <Link to="/food-mess" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
@@ -119,9 +127,9 @@ export default function ExploreMapSection() {
             </Link>
           </div>
 
-          <div className="flex flex-col gap-3 mt-4">
+          <div className="flex flex-col gap-3 flex-1">
             {messes.map((mess) => (
-              <MessListItem key={mess.id} mess={mess} />
+              <MessListItem key={mess.id} mess={mess} className="flex-1" />
             ))}
           </div>
         </div>
