@@ -79,15 +79,15 @@ export default function Header({ searchQuery, setSearchQuery, onSearch }) {
           {navItems.map((item) => {
             const Icon = iconMap[item.icon]
             return (
-              <Link key={item.label} to={item.to || '#'} className={`flex items-center gap-2 text-[15px] font-medium ${item.active ? 'text-link' : 'text-navy'}`}>
+              <Link key={item.label} to={item.to || '#'} onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 text-[15px] font-medium ${item.active ? 'text-link' : 'text-navy'}`}>
                 {Icon && <Icon size={18} />}
                 {item.label}
               </Link>
             )
           })}
           <div className="flex gap-3 mt-2">
-            <Link to="/login" className="flex-1 text-center px-5 py-2.5 rounded-full border-[1.5px] border-brand-blue text-link font-medium text-sm">Login</Link>
-            <Link to="/signup" className="flex-1 text-center px-5 py-2.5 rounded-full bg-brand-blue text-white font-semibold text-sm">Sign Up</Link>
+            <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 text-center px-5 py-2.5 rounded-full border-[1.5px] border-brand-blue text-link font-medium text-sm">Login</Link>
+            <Link to="/signup" onClick={() => setMobileOpen(false)} className="flex-1 text-center px-5 py-2.5 rounded-full bg-brand-blue text-white font-semibold text-sm">Sign Up</Link>
           </div>
         </div>
       )}
