@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import Header from './Header'
 import Footer from './Footer'
 import { HostelCard, getAllHostels } from './PopularHostels'
 
 export default function HostelsPage() {
-  const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState(params.get('q') ?? '')
   const all = useMemo(getAllHostels, [])
 
   const q = query.trim().toLowerCase()

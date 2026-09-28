@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { MapPin, Heart, BadgeCheck, Phone, Mail, User, Search, ImageOff } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { MapPin, Heart, BadgeCheck, Phone, Mail, User, ArrowRight, ImageOff } from 'lucide-react'
 import { seedHostels } from '../data/hostels'
 import { getSessionListings, cheapestRoom, roomTypes } from '../utils/listings'
 
@@ -11,46 +12,41 @@ export const getAllHostels = () => [
 
 const fmt = (n) => `₹${Number(n).toLocaleString('en-IN')}`
 
-export default function PopularHostels({ searchQuery = '', setSearchQuery }) {
+// Home page teaser: just the first 3 hostels (newest listings first). Everything lives on /hostels.
+export default function PopularHostels() {
   const all = useMemo(getAllHostels, [])
-
-  const q = searchQuery.trim().toLowerCase()
-  const visible = q
-    ? all.filter((h) => [h.name, h.address, h.owner].some((f) => f?.toLowerCase().includes(q)))
-    : all
+  const featured = all.slice(0, 3)
 
   return (
     <section id="hostels" className="bg-surface-light py-16 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-          <h2 className="text-h2 font-bold text-navy">Hostels Near Heritage</h2>
-          {setSearchQuery && (
-            <div className="relative w-full sm:w-72">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name or address"
-                className="w-full bg-card pl-9 pr-4 py-2.5 rounded-full border border-border-light text-sm text-navy placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
-              />
-            </div>
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <h2 className="text-h2 font-bold text-navy">Featured Hostels</h2>
+          {all.length > 3 && (
+            <Link to="/hostels" className="hidden sm:inline-flex items-center gap-1.5 text-link text-sm font-semibold hover:underline">
+              View all hostels <ArrowRight size={16} />
+            </Link>
           )}
         </div>
 
-        {visible.length === 0 ? (
-          <p className="text-center text-body py-12">
-            {all.length === 0
-              ? 'No hostels listed yet. Use "List your Hostel/Flat" to add one.'
-              : 'No hostels match your search.'}
-          </p>
+        {featured.length === 0 ? (
+          <p className="text-center text-body py-12">No hostels listed yet. Use "List your Hostel/Flat" to add one.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visible.map((hostel) => (
+            {featured.map((hostel) => (
               <HostelCard key={hostel.id} hostel={hostel} />
             ))}
           </div>
         )}
+
+        <div className={`mt-8 flex justify-center ${all.length > 3 ? 'sm:hidden' : ''}`}>
+          <Link
+            to="/hostels"
+            className="inline-flex items-center gap-2 bg-brand-blue text-white font-semibold text-sm px-6 py-3 rounded-full hover:bg-brand-blue-hover transition"
+          >
+            View all hostels <ArrowRight size={16} />
+          </Link>
+        </div>
       </div>
     </section>
   )

@@ -118,4 +118,27 @@ export const seedHostels = [
     rules: 'Monthly rent payable in advance. No overnight visitors. Common areas must be kept clean.',
     verified: false,
   },
+  {
+    id: 'urban-boys-hostel',
+    name: 'Urban Boys Hostel',
+    owner: 'Debashish Roy',
+    phone: '9812345678',
+    email: 'urbanboys.demo@example.com',
+    address: '28, Rajdanga Main Road, Kasba, Kolkata, West Bengal 700107',
+    photos: [
+      {
+        label: 'Hostel',
+        src: '/hostels/urban/WhatsApp Image 2026-09-28 at 5.20.20 PM.jpeg'
+      }
+    ],
+    prices: {
+      single: { withFood: '9800', withoutFood: '7200' },
+      double: { withFood: '7900', withoutFood: '5700' },
+      triple: { withFood: '6900', withoutFood: '4800' },
+    },
+    guest: { price: '500', withFood: true },
+    foodOnly: '280',
+    rules: 'Visitors are allowed until 8 PM. No smoking or alcohol inside the premises. Students must maintain cleanliness in rooms and common areas.',
+    verified: false,
+  },
 ];

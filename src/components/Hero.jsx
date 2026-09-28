@@ -1,8 +1,17 @@
-import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Search, BadgeCheck, Home, Utensils, MapPin } from 'lucide-react'
 import { popularTags } from '../data/mockData'
 
-export default function Hero({ searchQuery, setSearchQuery, onSearch }) {
+export default function Hero({ searchQuery, setSearchQuery }) {
+  const navigate = useNavigate()
+
+  // Searching happens on the Hostels page, which reads the text from ?q=
+  const onSearch = (e) => {
+    e.preventDefault()
+    const q = searchQuery.trim()
+    navigate(q ? `/hostels?q=${encodeURIComponent(q)}` : '/hostels')
+  }
+
   return (
     <section className="bg-surface-hero py-20">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1fr_1.8fr] gap-12 items-center">

@@ -52,12 +52,6 @@ function WhyAndReviewsSection() {
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
 
-  // The hostels list filters live as you type; submitting just scrolls to it.
-  const handleSearch = (e) => {
-    e?.preventDefault?.()
-    document.getElementById('hostels')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
     <Router>
       <ScrollToHash />
@@ -70,11 +64,11 @@ export default function App() {
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/" element={
           <div className="min-h-screen bg-page">
-            <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} />
+            <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
             <main>
-              <Hero searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} />
+              <Hero searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
               <LookingForSection />
-              <PopularHostels searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+              <PopularHostels />
               <ExploreMapSection />
               <WhyAndReviewsSection />
               <NewsletterBanner />

@@ -48,7 +48,7 @@ export default function ExploreMapSection() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-h3 font-bold text-navy">Nearby Mess & Food</h3>
-            <a href="#" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
+            <a href="/food-mess" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
               View all <ChevronRight size={14} />
             </a>
           </div>
