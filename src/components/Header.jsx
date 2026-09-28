@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Home, Building2, Utensils, MapPin, Star, Repeat } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import { navItems, popularTags } from '../data/mockData'
@@ -15,6 +15,16 @@ const iconMap = {
 
 export default function Header({ searchQuery, setSearchQuery, onSearch }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  // The active item comes from the current URL, so it stays right on navigation and refresh.
+  const isActive = (item) =>
+    item.to === '/' ? pathname === '/' : !!item.to && (pathname === item.to || pathname.startsWith(`${item.to}/`))
+
+  // Always close the mobile menu after navigating.
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [pathname])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -46,13 +56,14 @@ export default function Header({ searchQuery, setSearchQuery, onSearch }) {
               <Link
                 key={item.label}
                 to={item.to || '#'}
+                aria-current={isActive(item) ? 'page' : undefined}
                 className={`flex items-center gap-1.5 text-[15px] font-medium relative pb-1 ${
-                  item.active ? 'text-link' : 'text-navy hover:text-link'
+                  isActive(item) ? 'text-link' : 'text-navy hover:text-link'
                 }`}
               >
                 {Icon && <Icon size={16} />}
                 {item.label}
-                {item.active && (
+                {isActive(item) && (
                   <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-brand-blue rounded-full" />
                 )}
               </Link>
@@ -68,7 +79,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch }) {
           <Link to="/signup" className="hidden sm:block px-5 py-2.5 rounded-full bg-brand-blue text-white font-semibold text-sm hover:bg-brand-blue-hover">
             Sign Up
           </Link>
-          <button className="md:hidden w-10 h-10 flex items-center justify-center" onClick={() => setMobileOpen(!mobileOpen)}>
+          <button type="button" aria-label="Toggle menu" aria-expanded={mobileOpen} className="md:hidden w-10 h-10 flex items-center justify-center" onClick={() => setMobileOpen(!mobileOpen)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
           </button>
         </div>
@@ -79,7 +90,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch }) {
           {navItems.map((item) => {
             const Icon = iconMap[item.icon]
             return (
-              <Link key={item.label} to={item.to || '#'} onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 text-[15px] font-medium ${item.active ? 'text-link' : 'text-navy'}`}>
+              <Link key={item.label} to={item.to || '#'} onClick={() => setMobileOpen(false)} aria-current={isActive(item) ? 'page' : undefined} className={`flex items-center gap-2 text-[15px] font-medium ${isActive(item) ? 'text-link' : 'text-navy'}`}>
                 {Icon && <Icon size={18} />}
                 {item.label}
               </Link>

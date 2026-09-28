@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
-import { Castle, Crown, Phone, Mail, MapPin, Building2, Bed, Users, Bath, Tv, Upload, Save } from 'lucide-react'
+import { Castle, Crown, Phone, Mail, MapPin, Building2, Bed, Users, Bath, Tv, Upload, Save, Utensils } from 'lucide-react'
 import { addSessionListing, compressImage, roomTypes } from '../utils/listings'
 
 const uploadSections = [
@@ -38,6 +38,7 @@ export default function ListHostel() {
     foodOnly: '', rules: '',
   })
   const [photos, setPhotos] = useState({}) // { [slotIndex]: dataUrl }
+  const [menu, setMenu] = useState('') // single optional menu image (dataUrl)
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
 
@@ -57,6 +58,21 @@ export default function ListHostel() {
       setErrors((er) => ({ ...er, photos: undefined }))
     } catch {
       setErrors((er) => ({ ...er, photos: 'Could not read that image. Try another one.' }))
+    }
+  }
+
+  // Menu photos need to stay readable, so they get a bigger size than the room photos.
+  const handleMenu = async (file) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setErrors((er) => ({ ...er, menu: 'Please choose an image file.' }))
+      return
+    }
+    try {
+      setMenu(await compressImage(file, 1200, 0.6))
+      setErrors((er) => ({ ...er, menu: undefined }))
+    } catch {
+      setErrors((er) => ({ ...er, menu: 'Could not read that image. Try another one.' }))
     }
   }
 
@@ -114,6 +130,7 @@ export default function ListHostel() {
       guest: form.guestPrice.trim() ? { price: form.guestPrice.trim(), withFood: form.guestWithFood } : null,
       foodOnly: form.foodOnly.trim(),
       rules: form.rules.trim(),
+      ...(menu ? { menu } : {}),
     }
     try {
       addSessionListing(listing)
@@ -195,6 +212,43 @@ export default function ListHostel() {
                     </label>
                   </div>
                 ))}
+
+                <div className="bg-card rounded-xl border border-border-light p-4 sm:col-span-2">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="text-body">
+                      <Utensils size={24} />
+                    </span>
+                    <span className="text-sm font-semibold text-navy leading-tight">
+                      UPLOAD IMAGE: FOOD MENU - What's cooking? (optional, shows up under Food &amp; Mess)
+                    </span>
+                  </div>
+                  {menu && <img src={menu} alt="Food menu" className="w-full max-h-64 object-contain rounded-lg mb-3 bg-skyfill" />}
+                  <input
+                    id="menu-photo"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleMenu(e.target.files[0])
+                      e.target.value = ''
+                    }}
+                  />
+                  <div className="flex items-center gap-3">
+                    <label
+                      htmlFor="menu-photo"
+                      className="inline-flex items-center gap-2 bg-brand-blue text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-brand-blue-hover transition cursor-pointer"
+                    >
+                      <Upload size={14} />
+                      {menu ? 'Change Menu' : 'Upload Menu'}
+                    </label>
+                    {menu && (
+                      <button type="button" onClick={() => setMenu('')} className="text-xs font-semibold text-red-500 hover:underline">
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <FieldError message={errors.menu} />
+                </div>
               </div>
               <FieldError message={errors.photos} />
 

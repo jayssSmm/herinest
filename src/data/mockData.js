@@ -33,9 +33,9 @@ export const footerLinks = {
 export const popularTags = ["Boys Hostel", "Girls Hostel", "Mess Near Campus", "PG", "Tiffin Service"];
 
 export const navItems = [
-  { label: "Home", icon: "Home", active: true },
+  { label: "Home", icon: "Home", to: "/" },
   { label: "Hostels", icon: "Building2", to: "/hostels" },
-  { label: "Food & Mess", icon: "Utensils" },
+  { label: "Food & Mess", icon: "Utensils", to: "/food-mess" },
   { label: "Map", icon: "MapPin" },
   { label: "Reviews", icon: "Star" },
   { label: "List your Hostel/Flat", icon: "Repeat", to: "/list-hostel" },

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Instagram, Facebook, Youtube, Linkedin } from 'lucide-react'
 import { footerLinks } from '../data/mockData'
 
@@ -7,6 +8,9 @@ const socialIcons = {
   Youtube: { icon: Youtube, class: 'bg-red-600' },
   Linkedin: { icon: Linkedin, class: 'bg-blue-700' },
 }
+
+// Quick links that already have a page.
+const quickLinkRoutes = { Home: '/', Hostels: '/hostels', 'Food & Mess': '/food-mess' }
 
 export default function Footer() {
   return (
@@ -32,7 +36,13 @@ export default function Footer() {
           <h4 className="font-semibold text-navy mb-3 text-[15px]">Quick Links</h4>
           <ul className="flex flex-col gap-2 text-sm text-body">
             {footerLinks.quickLinks.map((link) => (
-              <li key={link}><a href="#" className="hover:text-link">{link}</a></li>
+              <li key={link}>
+                {quickLinkRoutes[link] ? (
+                  <Link to={quickLinkRoutes[link]} className="hover:text-link">{link}</Link>
+                ) : (
+                  <a href="#" className="hover:text-link">{link}</a>
+                )}
+              </li>
             ))}
           </ul>
         </div>
