@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import ThemeToggle from './ThemeToggle'
-import { Castle, Crown, Phone, Mail, MapPin, Building2, Bed, Users, Bath, Tv, Upload, Save, Utensils } from 'lucide-react'
+import Header from './Header'
+import Footer from './Footer'
+import { Castle, Crown, Phone, Mail, MapPin, Building2, Bed, Users, Bath, Tv, Upload, Save, Utensils, ImagePlus, X } from 'lucide-react'
 import { addSessionListing, compressImage, roomTypes } from '../utils/listings'
 
 const uploadSections = [
-  { label: 'UPLOAD IMAGE: WHOLE HOSTEL - Let\'s see the beast!', short: 'Whole hostel', icon: Building2 },
-  { label: 'UPLOAD IMAGE: 1-BED ROOM - For the lone wolf', short: '1-bed room', icon: Bed },
-  { label: 'UPLOAD IMAGE: 2-BED ROOM - The dynamic duo!', short: '2-bed room', icon: Users },
-  { label: 'UPLOAD IMAGE: 3-BED ROOM - Triple Trouble!', short: '3-bed room', icon: Users },
-  { label: 'UPLOAD IMAGE: TOILETS & FACILITIES - Clean or..?', short: 'Toilets & facilities', icon: Bath },
-  { label: 'UPLOAD IMAGE: COMMON AREA - Where the magic happens!', short: 'Common area', icon: Tv },
+  { title: 'Whole hostel', hint: "Let's see the beast!", short: 'Whole hostel', icon: Building2 },
+  { title: '1-bed room', hint: 'For the lone wolf', short: '1-bed room', icon: Bed },
+  { title: '2-bed room', hint: 'The dynamic duo', short: '2-bed room', icon: Users },
+  { title: '3-bed room', hint: 'Triple trouble', short: '3-bed room', icon: Users },
+  { title: 'Toilets & facilities', hint: 'Clean or..?', short: 'Toilets & facilities', icon: Bath },
+  { title: 'Common area', hint: 'Where the magic happens', short: 'Common area', icon: Tv },
 ]
 
 const inputBase =
@@ -27,6 +28,38 @@ const emptyPrices = () => ({
 
 function FieldError({ message }) {
   return message ? <p className="text-xs text-red-500 mt-1">{message}</p> : null
+}
+
+function Section({ step, title, subtitle, children }) {
+  return (
+    <section className="bg-card rounded-2xl border border-border-light shadow-card p-5 sm:p-7">
+      <div className="flex items-start gap-3 mb-6">
+        <span className="shrink-0 w-8 h-8 rounded-full bg-skyfill text-link text-sm font-bold flex items-center justify-center">{step}</span>
+        <div>
+          <h2 className="text-lg font-bold text-navy leading-8">{title}</h2>
+          {subtitle && <p className="text-sm text-body -mt-0.5">{subtitle}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Money({ value, onChange, placeholder, error, className = '' }) {
+  return (
+    <div className={`relative ${className}`}>
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm">₹</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        aria-invalid={!!error}
+        className={`${inputBase} ${borderFor(error)} pl-7 pr-2 py-2.5`}
+      />
+    </div>
+  )
 }
 
 export default function ListHostel() {
@@ -141,58 +174,54 @@ export default function ListHostel() {
     navigate('/hostels')
   }
 
-  const textField = (field, Icon, label, placeholder, type = 'text') => (
+  const textField = (field, Icon, label, hint, placeholder, type = 'text') => (
     <div>
-      <label className="block text-sm font-semibold text-navy mb-1.5">{label}</label>
+      <label className="block text-sm font-semibold text-navy mb-1">{label}</label>
       <div className="relative">
         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
-          <Icon size={20} />
+          <Icon size={18} />
         </span>
         <input
           type={type}
           value={form[field]}
           onChange={set(field)}
           placeholder={placeholder}
+          aria-invalid={!!errors[field]}
           className={`${inputBase} ${borderFor(errors[field])} pl-10 pr-4 py-2.5`}
         />
       </div>
-      <FieldError message={errors[field]} />
+      {errors[field] ? <FieldError message={errors[field]} /> : <p className="text-xs text-muted mt-1">{hint}</p>}
     </div>
   )
 
+  const uploadButton = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition'
+
   return (
-    <div className="min-h-screen bg-page relative">
-      <ThemeToggle className="absolute top-4 right-4 z-20 bg-card" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-3xl font-bold text-navy mb-8">List Your Hostel</h1>
+    <div className="min-h-screen bg-page flex flex-col">
+      <Header />
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-navy">List your Hostel/Flat</h1>
+          <p className="text-body text-sm mt-1">Fill in the details below. Your listing shows up on the Hostels page as soon as you publish it.</p>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <div className="bg-gray-50 dark:bg-surface-light rounded-2xl p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-navy mb-6">1. Hostel Identity & Contacts</h2>
-              <div className="space-y-5">
-                {textField('name', Castle, 'Give us your grand title!', 'Name of Hostel')}
-                {textField('owner', Crown, 'Who calls the shots?', 'Owner Name')}
-                {textField('phone', Phone, 'For sneaky text messages', 'Contact Details/Phone', 'tel')}
-                {textField('email', Mail, 'Where do I send the cool spam?', 'Email ID', 'email')}
-                {textField('address', MapPin, 'For the postman (is he a mythical creature?)', 'Address of Hostel')}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6 items-start">
+          {/* ---------- Left column ---------- */}
+          <div className="space-y-6">
+            <Section step="1" title="Hostel details" subtitle="Who you are and how students can reach you.">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+                {textField('name', Castle, 'Hostel name', 'Give it a grand title.', 'e.g. Heritage Boys Hostel')}
+                {textField('owner', Crown, 'Owner name', 'Who calls the shots?', 'Full name')}
+                {textField('phone', Phone, 'Phone number', '10 digits, no country code.', '98XXXXXXXX', 'tel')}
+                {textField('email', Mail, 'Email', 'Where enquiries will be sent.', 'you@example.com', 'email')}
+                <div className="sm:col-span-2">{textField('address', MapPin, 'Address', 'For the postman (is he a mythical creature?)', 'Street, area, city, PIN')}</div>
               </div>
-            </div>
+            </Section>
 
-            <div className="bg-gray-50 dark:bg-surface-light rounded-2xl p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-navy mb-6">2. Photo Safari</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Section step="2" title="Photos" subtitle="Add a photo for each spot you have. All optional, but listings with photos get noticed.">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {uploadSections.map((section, i) => (
-                  <div key={section.label} className="bg-card rounded-xl border border-border-light p-4">
-                    <div className="flex items-center gap-3 mb-3">
-                      <span className="text-body">
-                        <section.icon size={24} />
-                      </span>
-                      <span className="text-sm font-semibold text-navy leading-tight">{section.label}</span>
-                    </div>
-                    {photos[i] && (
-                      <img src={photos[i]} alt={section.short} className="w-full h-28 object-cover rounded-lg mb-3" />
-                    )}
+                  <div key={section.title}>
                     <input
                       id={`photo-${i}`}
                       type="file"
@@ -203,26 +232,43 @@ export default function ListHostel() {
                         e.target.value = ''
                       }}
                     />
-                    <label
-                      htmlFor={`photo-${i}`}
-                      className="inline-flex items-center gap-2 bg-brand-blue text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-brand-blue-hover transition cursor-pointer"
-                    >
-                      <Upload size={14} />
-                      {photos[i] ? 'Change Photo' : 'Upload Photo'}
-                    </label>
+                    {photos[i] ? (
+                      <div className="relative group aspect-[4/3] rounded-xl overflow-hidden border border-border-light">
+                        <img src={photos[i]} alt={section.short} className="w-full h-full object-cover" />
+                        <span className="absolute bottom-0 inset-x-0 bg-black/55 text-white text-xs font-medium px-3 py-1.5">{section.title}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${section.short} photo`}
+                          onClick={() => setPhotos((p) => { const n = { ...p }; delete n[i]; return n })}
+                          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80"
+                        >
+                          <X size={14} />
+                        </button>
+                        <label htmlFor={`photo-${i}`} className={`${uploadButton} absolute top-2 left-2 bg-white/90 text-navy hover:bg-white`}>
+                          Change
+                        </label>
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor={`photo-${i}`}
+                        className="aspect-[4/3] rounded-xl border-2 border-dashed border-border-light hover:border-brand-blue hover:bg-skyfill/40 transition cursor-pointer flex flex-col items-center justify-center text-center px-2 gap-1"
+                      >
+                        <section.icon size={22} className="text-muted" />
+                        <span className="text-sm font-semibold text-navy leading-tight">{section.title}</span>
+                        <span className="text-xs text-muted">{section.hint}</span>
+                        <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-link"><ImagePlus size={13} /> Add photo</span>
+                      </label>
+                    )}
                   </div>
                 ))}
+              </div>
+              <FieldError message={errors.photos} />
+            </Section>
 
-                <div className="bg-card rounded-xl border border-border-light p-4 sm:col-span-2">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="text-body">
-                      <Utensils size={24} />
-                    </span>
-                    <span className="text-sm font-semibold text-navy leading-tight">
-                      UPLOAD IMAGE: FOOD MENU - What's cooking? (optional, shows up under Food &amp; Mess)
-                    </span>
-                  </div>
-                  {menu && <img src={menu} alt="Food menu" className="w-full max-h-64 object-contain rounded-lg mb-3 bg-skyfill" />}
+            <Section step="3" title="Food & mess" subtitle="Optional. A menu photo also lists you under Food & Mess.">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <p className="text-sm font-semibold text-navy mb-1">Food menu photo</p>
                   <input
                     id="menu-photo"
                     type="file"
@@ -233,139 +279,109 @@ export default function ListHostel() {
                       e.target.value = ''
                     }}
                   />
-                  <div className="flex items-center gap-3">
+                  {menu ? (
+                    <div className="rounded-xl border border-border-light overflow-hidden">
+                      <img src={menu} alt="Food menu" className="w-full max-h-56 object-contain bg-skyfill" />
+                      <div className="flex items-center gap-2 p-2.5">
+                        <label htmlFor="menu-photo" className={`${uploadButton} bg-skyfill text-link hover:bg-skyfill-hover`}><Upload size={13} /> Change</label>
+                        <button type="button" onClick={() => setMenu('')} className="text-xs font-semibold text-red-500 hover:underline">Remove</button>
+                      </div>
+                    </div>
+                  ) : (
                     <label
                       htmlFor="menu-photo"
-                      className="inline-flex items-center gap-2 bg-brand-blue text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-brand-blue-hover transition cursor-pointer"
+                      className="h-40 rounded-xl border-2 border-dashed border-border-light hover:border-brand-blue hover:bg-skyfill/40 transition cursor-pointer flex flex-col items-center justify-center text-center gap-1"
                     >
-                      <Upload size={14} />
-                      {menu ? 'Change Menu' : 'Upload Menu'}
+                      <Utensils size={22} className="text-muted" />
+                      <span className="text-sm font-semibold text-navy">What's cooking?</span>
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-link"><ImagePlus size={13} /> Add menu photo</span>
                     </label>
-                    {menu && (
-                      <button type="button" onClick={() => setMenu('')} className="text-xs font-semibold text-red-500 hover:underline">
-                        Remove
-                      </button>
-                    )}
-                  </div>
+                  )}
                   <FieldError message={errors.menu} />
                 </div>
-              </div>
-              <FieldError message={errors.photos} />
 
-              <div className="mt-6 bg-blue-50 dark:bg-skyfill/40 border border-blue-100 dark:border-border-light rounded-xl p-4">
-                <p className="text-xs font-semibold text-navy mb-1">IMPORTANT NOTICE: All above-listed prices *INCLUDE* food (3 meals/day)! Let's get serious.</p>
-                <p className="text-xs font-semibold text-navy mt-3">THE BIG FOOD QUESTION:</p>
-                <p className="text-xs text-body mt-1">If they're just here for the chow, what's the damage?</p>
-                <p className="text-xs text-gray-500 dark:text-muted mb-2">(Daily Food Price *Without* Room, all meals) <span className="font-semibold text-navy">[₹]</span></p>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={form.foodOnly}
-                  onChange={set('foodOnly')}
-                  placeholder="Daily food price (₹) - optional"
-                  className={`${inputBase} ${borderFor(errors.foodOnly)} px-3 py-2`}
-                />
-                <FieldError message={errors.foodOnly} />
+                <div>
+                  <label className="block text-sm font-semibold text-navy mb-1">Food-only price (per day)</label>
+                  <Money value={form.foodOnly} onChange={set('foodOnly')} placeholder="e.g. 280" error={errors.foodOnly} />
+                  {errors.foodOnly ? (
+                    <FieldError message={errors.foodOnly} />
+                  ) : (
+                    <p className="text-xs text-muted mt-1">For students who only want the meals, all meals, without a room. Leave blank if you don't offer it.</p>
+                  )}
+                </div>
               </div>
-            </div>
+            </Section>
           </div>
 
-          <div className="space-y-8">
-            <div className="bg-gray-50 dark:bg-surface-light rounded-2xl p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-navy mb-1">3. Cash is King (Pricing & Food Details)</h2>
-              <p className="text-sm text-body mb-5">Pricing (Room + Food) - Select Your Option!</p>
-
-              <div className="space-y-5">
+          {/* ---------- Right column ---------- */}
+          <div className="space-y-6 lg:sticky lg:top-24">
+            <Section step="4" title="Pricing" subtitle="Per person. Fill the ones you offer, leave the rest blank.">
+              <div className="grid grid-cols-[64px_1fr_1fr] gap-x-2 gap-y-3 items-start">
+                <span />
+                <span className="text-xs font-semibold text-body">With food</span>
+                <span className="text-xs font-semibold text-body">Without food</span>
                 {roomTypes.map(({ key, label }) => (
-                  <div key={key}>
-                    <label className="block text-xs font-bold text-navy mb-2">{label.toUpperCase()} ROOM <span className="font-normal text-gray-500 dark:text-muted">(per person)</span></label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={form.prices[key].withFood}
-                          onChange={setPrice(key, 'withFood')}
-                          placeholder="Enter Price With Food (₹)"
-                          className={`${inputBase} ${borderFor(errors[`${key}.withFood`])} px-3 py-2`}
-                        />
-                        <FieldError message={errors[`${key}.withFood`]} />
-                      </div>
-                      <div>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={form.prices[key].withoutFood}
-                          onChange={setPrice(key, 'withoutFood')}
-                          placeholder="Enter Without Food (₹)"
-                          className={`${inputBase} ${borderFor(errors[`${key}.withoutFood`])} px-3 py-2`}
-                        />
-                        <FieldError message={errors[`${key}.withoutFood`]} />
-                      </div>
+                  <div key={key} className="contents">
+                    <span className="text-sm font-semibold text-navy pt-2.5">{label}</span>
+                    <div>
+                      <Money value={form.prices[key].withFood} onChange={setPrice(key, 'withFood')} placeholder="0" error={errors[`${key}.withFood`]} />
+                      <FieldError message={errors[`${key}.withFood`]} />
+                    </div>
+                    <div>
+                      <Money value={form.prices[key].withoutFood} onChange={setPrice(key, 'withoutFood')} placeholder="0" error={errors[`${key}.withoutFood`]} />
+                      <FieldError message={errors[`${key}.withoutFood`]} />
                     </div>
                   </div>
                 ))}
-                <FieldError message={errors.prices} />
-
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-2">GUEST ROOM <span className="font-normal text-gray-500 dark:text-muted">(Optional) (per day)</span></label>
-                  <div className="flex rounded-lg border border-border-light overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, guestWithFood: true }))}
-                      className={`flex-1 py-2 text-xs font-semibold transition ${
-                        form.guestWithFood ? 'bg-brand-blue text-white' : 'bg-card text-navy hover:bg-surface-light'
-                      }`}
-                    >
-                      Price With Food
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, guestWithFood: false }))}
-                      className={`flex-1 py-2 text-xs font-semibold transition border-l border-border-light ${
-                        !form.guestWithFood ? 'bg-brand-blue text-white' : 'bg-card text-navy hover:bg-surface-light'
-                      }`}
-                    >
-                      Price Without Food
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={form.guestPrice}
-                    onChange={set('guestPrice')}
-                    placeholder="Guest room price per day (₹)"
-                    className={`${inputBase} ${borderFor(errors.guestPrice)} px-3 py-2 mt-2`}
-                  />
-                  <FieldError message={errors.guestPrice} />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-navy mb-1.5">Other Cool Stuff we should know?</label>
-                  <textarea
-                    value={form.rules}
-                    onChange={set('rules')}
-                    placeholder="Specific House Rules (or just common sense?)"
-                    rows={4}
-                    className={`${inputBase} border-border-light px-4 py-3 resize-none`}
-                  />
-                </div>
-
-                {submitError && <p className="text-sm text-red-500 font-medium">{submitError}</p>}
-
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  className="w-full bg-brand-blue text-white font-semibold text-sm py-3 rounded-full hover:bg-brand-blue-hover transition flex items-center justify-center gap-2"
-                >
-                  <Save size={18} />
-                  Save and Publish
-                </button>
               </div>
-            </div>
+              <FieldError message={errors.prices} />
+
+              <div className="border-t border-border-light mt-6 pt-5">
+                <p className="text-sm font-semibold text-navy mb-2">Guest room <span className="font-normal text-muted">(optional, per day)</span></p>
+                <div className="flex rounded-lg border border-border-light overflow-hidden mb-2">
+                  {[[true, 'With food'], [false, 'Without food']].map(([val, text], idx) => (
+                    <button
+                      key={text}
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, guestWithFood: val }))}
+                      className={`flex-1 py-2 text-xs font-semibold transition ${idx ? 'border-l border-border-light' : ''} ${
+                        form.guestWithFood === val ? 'bg-brand-blue text-white' : 'bg-card text-navy hover:bg-surface-light'
+                      }`}
+                    >
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                <Money value={form.guestPrice} onChange={set('guestPrice')} placeholder="Price per day" error={errors.guestPrice} />
+                <FieldError message={errors.guestPrice} />
+              </div>
+            </Section>
+
+            <Section step="5" title="House rules" subtitle="Other cool stuff we should know.">
+              <textarea
+                value={form.rules}
+                onChange={set('rules')}
+                placeholder="Visiting hours, curfew, guests, smoking... (or just common sense?)"
+                rows={4}
+                className={`${inputBase} border-border-light px-4 py-3 resize-none`}
+              />
+            </Section>
+
+            {submitError && (
+              <p className="text-sm text-red-500 font-medium bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg px-4 py-3">{submitError}</p>
+            )}
+            <button
+              type="button"
+              onClick={handleSubmit}
+              className="w-full bg-brand-blue text-white font-semibold text-sm py-3.5 rounded-full hover:bg-brand-blue-hover transition flex items-center justify-center gap-2 shadow-card"
+            >
+              <Save size={18} />
+              Save and Publish
+            </button>
           </div>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   )
 }
