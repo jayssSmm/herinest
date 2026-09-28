@@ -1,6 +1,6 @@
 fastapi
-dotenv
-sqlalchemy
+python-dotenv
+sqlalchemy[asyncio]
 asyncpg
 redis
 pyjwt
