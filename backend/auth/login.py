@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.schemas.login_schemas import LoginInput
 from backend.schemas.auth_schemas import TokenResponse
-from backend.models import User
+from backend.models.user import User
 from backend.jwt.create_jwt import verify_password, create_access_token
 from backend.extension import get_db
 
