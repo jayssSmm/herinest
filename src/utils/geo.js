@@ -43,3 +43,6 @@ export async function geocodeAddress(address) {
     return { point: null, fromCache: false }
   }
 }
+
+// Fixed reference point for the home-page map: Heritage Institute of Technology, Kolkata.
+export const HERITAGE = { lat: 22.5171, lng: 88.4187 }

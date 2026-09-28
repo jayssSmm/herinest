@@ -1,9 +1,94 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Map, ChevronRight } from 'lucide-react'
-import { messes } from '../data/mockData'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { Map, ChevronRight } from 'lucide-react'
+import { getAllHostels } from './PopularHostels'
+import { getAllFood } from './FoodCard'
 import MessListItem from './MessListItem'
+import { HERITAGE } from '../utils/geo'
+import { fakeRating } from '../utils/ratings'
+
+// Only hostels that already have valid coordinates are shown (session listings without them are skipped).
+const ownPoint = (h) => {
+  const lat = parseFloat(h.latitude)
+  const lng = parseFloat(h.longitude)
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null
+}
+
+// Same hostel pin as /map: blue, or bigger and orange when selected.
+const pin = (selected) => {
+  const s = selected ? 30 : 24
+  return L.divIcon({
+    className: '',
+    iconSize: [s, s],
+    iconAnchor: [s / 2, s * 1.207],
+    html: `<div style="width:${s}px;height:${s}px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${selected ? '#F97316' : '#2563EB'};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"></div>`,
+  })
+}
+
+// Same dot style as the "You" marker on /map, in navy for the campus.
+const heritageIcon = L.divIcon({
+  className: '',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+  html: '<div style="width:18px;height:18px;border-radius:50%;background:#1E2A5B;border:3px solid #fff;box-shadow:0 0 0 4px rgba(30,42,91,.25)"></div>',
+})
 
 export default function ExploreMapSection() {
+  const [map, setMap] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
+  const mapEl = useRef(null)
+  const markers = useRef(null)
+
+  const located = useMemo(
+    () => getAllHostels().map((hostel) => ({ hostel, point: ownPoint(hostel) })).filter((x) => x.point),
+    [],
+  )
+
+  // Nearby Mess & Food: the first 3 entries (session listings with a menu, then food_seed),
+  // each with the same stable rating the /review page shows for that id.
+  const messes = useMemo(() => getAllFood().slice(0, 3).map((f) => ({ ...f, ...fakeRating(f.id) })), [])
+
+  // ---- Create the Leaflet map once, centred on Heritage ----
+  useEffect(() => {
+    if (!mapEl.current) return
+    const m = L.map(mapEl.current, { scrollWheelZoom: false }).setView([HERITAGE.lat, HERITAGE.lng], 14)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(m)
+    L.marker([HERITAGE.lat, HERITAGE.lng], { icon: heritageIcon, keyboard: false })
+      .addTo(m)
+      .bindTooltip('Heritage Institute of Technology', { direction: 'top', offset: [0, -10] })
+    markers.current = L.layerGroup().addTo(m)
+    setMap(m)
+    return () => {
+      m.remove()
+      setMap(null)
+    }
+  }, [])
+
+  // ---- Draw hostel pins (the selected one is bigger and orange) ----
+  useEffect(() => {
+    if (!map) return
+    markers.current.clearLayers()
+    located.forEach(({ hostel, point }) => {
+      const selected = hostel.id === selectedId
+      L.marker([point.lat, point.lng], { icon: pin(selected), zIndexOffset: selected ? 1000 : 0 })
+        .addTo(markers.current)
+        .bindTooltip(hostel.name, { direction: 'top', offset: [0, -28], permanent: selected })
+        .on('click', () => setSelectedId(hostel.id))
+    })
+  }, [map, located, selectedId])
+
+  // ---- Zoom so Heritage and all hostels fit ----
+  useEffect(() => {
+    if (!map) return
+    const pts = [[HERITAGE.lat, HERITAGE.lng], ...located.map((x) => [x.point.lat, x.point.lng])]
+    map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 })
+  }, [map, located])
+
   return (
     <section className="bg-page py-16">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-8">
@@ -11,36 +96,16 @@ export default function ExploreMapSection() {
           <h3 className="text-h3 font-bold text-navy">Explore Around You</h3>
           <div className="flex flex-wrap gap-5 my-4 text-sm text-body">
             <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-brand-blue" /> Hostels</span>
-            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-success" /> Mess & Food</span>
-            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-orange" /> PG</span>
-            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-purple" /> Tiffin Service</span>
+            <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-navy" /> Heritage Institute of Technology</span>
           </div>
 
-          <div className="relative h-[320px] rounded-2xl bg-gray-100 dark:bg-surface-light border border-border-light overflow-hidden">
-            <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#9CA3AF" strokeWidth="0.5" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#grid)" />
-            </svg>
-
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
-              <MapPin size={32} className="text-navy fill-navy" />
-              <div className="bg-card rounded-lg shadow-card px-3 py-1.5 text-xs font-semibold text-navy mt-1 whitespace-nowrap">
-                Heritage Institute of Technology
-              </div>
-            </div>
-
-            <MapPin size={20} className="absolute top-[20%] left-[25%] text-brand-blue fill-brand-blue" />
-            <MapPin size={18} className="absolute top-[30%] right-[20%] text-success fill-success" />
-            <MapPin size={16} className="absolute bottom-[25%] left-[15%] text-orange fill-orange" />
-            <MapPin size={18} className="absolute top-[15%] right-[30%] text-purple fill-purple" />
-            <MapPin size={16} className="absolute bottom-[35%] right-[15%] text-brand-blue fill-brand-blue" />
-            <MapPin size={18} className="absolute top-[45%] left-[75%] text-success fill-success" />
-
-            <Link to="/map" className="absolute bottom-4 left-4 bg-brand-blue text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-blue-hover">
+          <div className="relative">
+            {/* isolate keeps Leaflet's high z-index panes below the sticky header */}
+            <div ref={mapEl} className="isolate w-full h-[340px] rounded-2xl border border-border-light overflow-hidden" />
+            <Link
+              to="/map"
+              className="absolute bottom-4 left-4 z-[500] bg-brand-blue text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-blue-hover"
+            >
               <Map size={14} /> Open Full Map
             </Link>
           </div>
@@ -49,14 +114,14 @@ export default function ExploreMapSection() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-h3 font-bold text-navy">Nearby Mess & Food</h3>
-            <a href="#" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
+            <Link to="/food-mess" className="text-link text-sm font-semibold flex items-center gap-1 hover:underline">
               View all <ChevronRight size={14} />
-            </a>
+            </Link>
           </div>
 
           <div className="flex flex-col gap-3 mt-4">
-            {messes.map((mess, idx) => (
-              <MessListItem key={idx} mess={mess} />
+            {messes.map((mess) => (
+              <MessListItem key={mess.id} mess={mess} />
             ))}
           </div>
         </div>
