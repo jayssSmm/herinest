@@ -6,6 +6,13 @@ export const lookingForItems = [
   { title: "Best Facilities", subtitle: "Comfort & more", icon: "Sofa", bg: "bg-pink-light", color: "text-pink" },
 ];
 
+export const hostels = [
+  { name: "Green Valley Hostel", rating: 4.4, reviews: 128, distance: "0.6 km", price: 7500, sharing: "2/3 Sharing", food: true, verified: true, image: "/hostel-1.jpg" },
+  { name: "Shree Ram Boys Hostel", rating: 4.2, reviews: 96, distance: "0.9 km", price: 6500, sharing: "3/4 Sharing", food: true, verified: true, image: "/hostel-2.jpg" },
+  { name: "Heritage Girls PG", rating: 4.6, reviews: 112, distance: "0.4 km", price: 8000, sharing: "2/3 Sharing", food: true, verified: true, image: "/hostel-3.jpg" },
+  { name: "Campus Stay", rating: 4.1, reviews: 78, distance: "1.1 km", price: 7000, sharing: "2/3 Sharing", food: true, verified: true, image: "/hostel-4.jpg" },
+];
+
 export const messes = [
   { name: "Maa Annapurna Mess", lunch: 60, dinner: 60, monthly: 3000, rating: 4.3, reviews: 89, distance: "600m", type: "Veg", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop" },
   { name: "Student Choice Mess", lunch: 50, dinner: 50, monthly: 2800, rating: 4.1, reviews: 64, distance: "750m", type: "Veg", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&h=200&fit=crop" },
@@ -34,7 +41,7 @@ export const popularTags = ["Boys Hostel", "Girls Hostel", "Mess Near Campus", "
 
 export const navItems = [
   { label: "Home", icon: "Home", active: true },
-  { label: "Hostels", icon: "Building2", to: "/hostels" },
+  { label: "Hostels", icon: "Building2" },
   { label: "Food & Mess", icon: "Utensils" },
   { label: "Map", icon: "MapPin" },
   { label: "Reviews", icon: "Star" },

@@ -1,10 +1,11 @@
 fastapi
-dotenv
-sqlalchemy
+python-dotenv
+sqlalchemy[asyncio]
 asyncpg
 redis
-pyjwt
+PyJWT
 uvicorn
 httpx
 email-validator
 bcrypt
+greenlet

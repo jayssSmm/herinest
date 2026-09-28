@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import LookingForSection from './components/LookingForSection'
@@ -12,7 +12,6 @@ import Footer from './components/Footer'
 import Signup from './components/Signup'
 import Login from './components/Login'
 import ListHostel from './components/ListHostel'
-import HostelsPage from './components/HostelsPage'
 
 function Placeholder({ title }) {
   return (
@@ -23,17 +22,6 @@ function Placeholder({ title }) {
       </div>
     </div>
   )
-}
-
-// Scrolls to the element named in the URL hash (e.g. /#hostels) after navigation.
-function ScrollToHash() {
-  const { hash } = useLocation()
-  useEffect(() => {
-    if (!hash) return
-    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 0)
-    return () => clearTimeout(t)
-  }, [hash])
-  return null
 }
 
 function WhyAndReviewsSection() {
@@ -50,27 +38,23 @@ function WhyAndReviewsSection() {
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('')
 
-  // The hostels list filters live as you type; submitting just scrolls to it.
-  const handleSearch = (e) => {
-    e?.preventDefault?.()
-    document.getElementById('hostels')?.scrollIntoView({ behavior: 'smooth' })
+  const handleSearch = () => {
+    console.log('Search query:', searchQuery)
   }
 
   return (
     <Router>
-      <ScrollToHash />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/list-hostel" element={<ListHostel />} />
-        <Route path="/hostels" element={<HostelsPage />} />
         <Route path="/" element={
           <div className="min-h-screen bg-page">
             <Header searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} />
             <main>
               <Hero searchQuery={searchQuery} setSearchQuery={setSearchQuery} onSearch={handleSearch} />
               <LookingForSection />
-              <PopularHostels searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+              <PopularHostels />
               <ExploreMapSection />
               <WhyAndReviewsSection />
               <NewsletterBanner />
