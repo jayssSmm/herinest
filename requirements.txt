@@ -1,0 +1,10 @@
+fastapi
+python-dotenv
+sqlalchemy[asyncio]
+asyncpg
+redis
+pyjwt
+uvicorn
+httpx
+email-validator
+bcrypt

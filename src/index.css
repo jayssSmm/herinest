@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens (RGB triplets so Tailwind opacity modifiers work).
+   Light values match the original design spec exactly. */
+:root {
+  color-scheme: light;
+
+  --page: 255 255 255;
+  --card: 255 255 255;
+  --text: 17 24 39;
+  --logo: 30 42 91;
+  --navy: 30 42 91;
+  --body: 75 85 99;
+  --muted: 156 163 175;
+  --link: 37 99 235;
+  --link-hover: 29 78 216;
+
+  --surface-hero: 239 243 251;
+  --surface-light: 248 250 252;
+  --surface-banner: 15 29 66;
+  --border-light: 229 231 235;
+
+  --skyfill: 219 234 254;
+  --skyfill-hover: 219 234 254;
+  --success-light: 220 252 231;
+  --success-text: 22 163 74;
+  --orange-light: 255 237 213;
+  --purple: 124 58 237;
+  --purple-light: 237 233 254;
+  --pink: 236 72 153;
+  --pink-light: 252 231 243;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.10);
+}
+
+.dark {
+  color-scheme: dark; /* native inputs, selects and scrollbars go dark too */
+
+  --page: 11 18 32;
+  --card: 22 34 58;
+  --text: 241 245 249;
+  --logo: 59 76 158;
+  --navy: 226 232 248;
+  --body: 203 213 225;
+  --muted: 148 163 184;
+  --link: 96 165 250;
+  --link-hover: 147 197 253;
+
+  --surface-hero: 15 26 51;
+  --surface-light: 16 26 46;
+  --surface-banner: 9 16 38;
+  --border-light: 42 54 84;
+
+  --skyfill: 30 47 94;
+  --skyfill-hover: 40 62 122;
+  --success-light: 16 48 32;
+  --success-text: 74 222 128;
+  --orange-light: 58 36 18;
+  --purple: 167 139 250;
+  --purple-light: 42 31 82;
+  --pink: 244 114 182;
+  --pink-light: 61 23 48;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: rgb(var(--text));
+  background-color: rgb(var(--page));
+}
+
+/* Tailwind's image reset would otherwise squash Leaflet map tiles */
+.leaflet-container img.leaflet-tile,
+.leaflet-container img.leaflet-marker-icon {
+  max-width: none !important;
+  max-height: none !important;
+}
